@@ -51,6 +51,8 @@ export interface Project {
   tech: string[];
   metrics?: Metric[];
   links: ProjectLink[];
+  /** Demo media shown on the project's left page (drop files in /public). */
+  media?: { video?: string; poster?: string; image?: string };
   needsDetail?: boolean;
 }
 

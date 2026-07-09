@@ -10,6 +10,7 @@ import { Sun } from "@/components/experience/Sun";
 import { Planet } from "@/components/experience/Planet";
 import { OrbitRing } from "@/components/experience/OrbitRing";
 import { Starfield } from "@/components/experience/Starfield";
+import { SpaceBackground } from "@/components/experience/SpaceBackground";
 import { CameraRig } from "@/components/experience/CameraRig";
 import type { DeviceQuality } from "@/lib/useDeviceTier";
 
@@ -42,6 +43,7 @@ export function SolarSystem({ quality }: { quality: DeviceQuality }) {
       <ambientLight intensity={0.16} />
       <pointLight position={[0, 0, 0]} intensity={3} distance={140} decay={1.15} color="#fff2d6" />
 
+      <SpaceBackground />
       <Starfield count={quality.starCount} />
       <Sun world={worlds[0]} />
 

@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { prefersReducedMotion, webglAvailable } from "@/lib/utils";
 import { Hud } from "@/components/ui/Hud";
-import { WorldPanel } from "@/components/ui/WorldPanel";
+import { Book } from "@/components/book/Book";
+import { IntroHint } from "@/components/ui/IntroHint";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 
 const SolarCanvas = dynamic(() => import("@/components/experience/SolarCanvas"), { ssr: false });
@@ -31,7 +32,8 @@ export function Experience() {
     <div className="fixed inset-0 z-10 overflow-hidden bg-void">
       <SolarCanvas />
       <Hud />
-      <WorldPanel />
+      <Book />
+      <IntroHint />
       <LoadingScreen />
     </div>
   );

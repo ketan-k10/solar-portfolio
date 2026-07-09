@@ -8,15 +8,24 @@ import { useSystemStore } from "@/store/useSystemStore";
 import { glowTexture } from "@/components/experience/glow";
 import type { WorldDef } from "@/types";
 
-/** The Sun = About. A bright unlit core with an additive corona; the scene's light. */
+/**
+ * The Sun = About. A bright unlit core with a two-layer breathing corona —
+ * the scene's light source and centerpiece.
+ */
 export function Sun({ world }: { world: WorldDef }) {
   const focus = useSystemStore((s) => s.focusWorld);
   const setHover = useSystemStore((s) => s.setHovered);
   const core = useRef<THREE.Mesh>(null);
+  const inner = useRef<THREE.SpriteMaterial>(null);
+  const outer = useRef<THREE.SpriteMaterial>(null);
   const tex = useMemo(() => glowTexture(), []);
 
-  useFrame((_, d) => {
+  useFrame((state, d) => {
     if (core.current) core.current.rotation.y += world.spin * d;
+    // Gentle solar breathing.
+    const t = state.clock.elapsedTime;
+    if (inner.current) inner.current.opacity = 0.58 + Math.sin(t * 1.1) * 0.07;
+    if (outer.current) outer.current.opacity = 0.22 + Math.sin(t * 0.7 + 1.7) * 0.05;
   });
 
   const over = (e: ThreeEvent<PointerEvent>) => {
@@ -40,16 +49,31 @@ export function Sun({ world }: { world: WorldDef }) {
     >
       <mesh ref={core}>
         <sphereGeometry args={[world.size, 48, 48]} />
-        <meshBasicMaterial color="#ffcf87" toneMapped={false} />
+        <meshBasicMaterial color="#ffd9a0" toneMapped={false} />
       </mesh>
 
-      {/* Corona */}
-      <sprite scale={[world.size * 6.5, world.size * 6.5, 1]}>
+      {/* Inner corona */}
+      <sprite scale={[world.size * 5.5, world.size * 5.5, 1]}>
         <spriteMaterial
+          ref={inner}
           map={tex}
           color="#ffb347"
           transparent
-          opacity={0.6}
+          opacity={0.58}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </sprite>
+
+      {/* Wide outer halo */}
+      <sprite scale={[world.size * 11, world.size * 11, 1]}>
+        <spriteMaterial
+          ref={outer}
+          map={tex}
+          color="#ff9a3d"
+          transparent
+          opacity={0.22}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
@@ -60,6 +84,7 @@ export function Sun({ world }: { world: WorldDef }) {
         center
         position={[0, world.size + 1.1, 0]}
         distanceFactor={18}
+        zIndexRange={[15, 10]}
         style={{ pointerEvents: "none" }}
       >
         <div

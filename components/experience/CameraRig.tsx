@@ -42,6 +42,14 @@ export function CameraRig({ positions }: { positions: MutableRefObject<THREE.Vec
   }, [activeWorld, positions]);
 
   return (
-    <CameraControls ref={controls} makeDefault minDistance={2.5} maxDistance={130} dollySpeed={0.5} />
+    <CameraControls
+      ref={controls}
+      makeDefault
+      minDistance={2.5}
+      maxDistance={130}
+      dollySpeed={0.5}
+      // Slower damping = a more cinematic glide on warp flights.
+      smoothTime={0.55}
+    />
   );
 }

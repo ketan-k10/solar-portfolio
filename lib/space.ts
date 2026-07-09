@@ -15,16 +15,16 @@ export function focusCamera(
   bodySize: number,
 ): { pos: THREE.Vector3; target: THREE.Vector3 } {
   const radial = bodyPos.clone().normalize();
-  const dist = bodySize * 3 + 3.5;
+  const dist = bodySize * 3 + 4.2;
   const pos = bodyPos
     .clone()
     .add(radial.multiplyScalar(dist))
-    .add(new THREE.Vector3(0, bodySize * 1.4 + 1.6, 0));
+    .add(new THREE.Vector3(0, bodySize * 1.3 + 1.4, 0));
   return { pos, target: bodyPos.clone() };
 }
 
 /** Default overview camera looking down at the whole system from an angle. */
 export const OVERVIEW = {
-  pos: new THREE.Vector3(0, 17, 32),
+  pos: new THREE.Vector3(0, 14, 27),
   target: new THREE.Vector3(0, 0, 0),
 };
