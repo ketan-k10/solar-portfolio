@@ -10,7 +10,7 @@ import type { Metric } from "@/types";
 export function Chip({ label, color }: { label: string; color?: string }) {
   return (
     <span
-      className="inline-flex items-center rounded-full border border-line bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted"
+      className="inline-flex items-center rounded-full border border-line bg-white/[0.04] px-3 py-1 font-mono text-[12.5px] text-[#c1c4da]"
       style={color ? { borderColor: `${color}55` } : undefined}
     >
       {label}
@@ -30,11 +30,11 @@ export function ChipRow({ items, color }: { items: string[]; color?: string }) {
 
 export function MetricCell({ metric, color }: { metric: Metric; color: string }) {
   return (
-    <div className="rounded-lg border border-line bg-white/[0.02] px-3 py-2">
-      <div className="font-mono text-lg font-semibold" style={{ color }}>
+    <div className="rounded-xl border border-line bg-white/[0.03] px-3.5 py-3">
+      <div className="font-mono text-2xl font-semibold" style={{ color }}>
         {metric.value}
       </div>
-      <div className="text-[11px] leading-snug text-ink-faint">{metric.label}</div>
+      <div className="mt-0.5 text-[12.5px] leading-snug text-[#b9bcd4]">{metric.label}</div>
     </div>
   );
 }
@@ -69,10 +69,10 @@ export function PhotoSlot({
         className="grid w-full place-items-center rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center"
         style={{ aspectRatio: ratio }}
       >
-        <p className="font-mono text-[11px] leading-relaxed text-ink-faint">
+        <p className="font-mono text-[12.5px] leading-relaxed text-ink-muted">
           photo slot
           <br />
-          drop <span className="text-ink-muted">{src}</span> in /public
+          drop <span className="text-ink">{src}</span> in /public
         </p>
       </div>
     );
@@ -127,7 +127,7 @@ export function MediaSlot({
   }
   return (
     <div className="grid aspect-video w-full place-items-center rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center">
-      <p className="font-mono text-[11px] leading-relaxed text-ink-faint">
+      <p className="font-mono text-[12.5px] leading-relaxed text-ink-muted">
         demo media slot
         <br />
         add a video / screenshot via data/projects.ts

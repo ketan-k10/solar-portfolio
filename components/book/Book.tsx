@@ -9,13 +9,10 @@ import { bookRegistry } from "@/components/book/pages";
 import { cn } from "@/lib/utils";
 
 /**
- * The Captain's Log — a book that opens around the focused planet: left page,
- * planet (kept visible in the center), right page. Multi-spread worlds flip
- * (Projects: one spread per project). Esc or the close button returns to the
- * system view; ←/→ flip pages.
- *
- * On narrow screens the spread collapses into a single scrollable log page
- * (left content above right) so nothing is ever cramped.
+ * The Captain's Log — a large open book that takes the stage when a world is
+ * focused. Two big pages sit close together like a real spread (single
+ * scrollable page on narrow screens). Flip and close controls live ON the book
+ * itself; ←/→ and Esc also work.
  */
 export function Book() {
   const active = useSystemStore((s) => s.activeWorld);
@@ -36,9 +33,9 @@ export function Book() {
     if (active) dismissIntro();
   }, [active, dismissIntro]);
 
-  // Narrow-screen detection for the single-page mode.
+  // The two-page spread needs real width; below this it becomes one page.
   useEffect(() => {
-    const check = () => setNarrow(window.innerWidth < 880);
+    const check = () => setNarrow(window.innerWidth < 1024);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -58,123 +55,140 @@ export function Book() {
 
   if (!world || spreads.length === 0) return null;
   const spread = spreads[Math.min(idx, spreads.length - 1)];
+  const multi = spreads.length > 1;
+
+  const flipPrev = () => setIdx((i) => Math.max(0, i - 1));
+  const flipNext = () => setIdx((i) => Math.min(spreads.length - 1, i + 1));
 
   return (
-    <div className="absolute inset-0 z-20" style={{ pointerEvents: "none" }}>
-      {/* Close */}
-      <button
-        onClick={() => focus(null)}
-        aria-label="Close log and return to system view"
-        className="absolute right-5 top-16 z-30 grid h-9 w-9 place-items-center rounded-full border border-line bg-panel/80 text-ink-muted backdrop-blur transition-colors hover:border-line-strong hover:text-ink"
-        style={{ pointerEvents: "auto" }}
-      >
-        <X size={16} />
-      </button>
-
+    <div className="absolute inset-0 z-20 flex items-center justify-center px-3 pb-16 pt-16 sm:px-6" style={{ pointerEvents: "none" }}>
       {narrow ? (
         /* ---------- single-page mode ---------- */
-        <div className="absolute inset-x-0 bottom-[5.4rem] top-[4.6rem] flex justify-center px-3">
+        <div className="relative w-[min(96vw,520px)]" style={{ pointerEvents: "auto" }}>
+          <CloseBtn onClick={() => focus(null)} />
           <AnimatePresence mode="wait">
             <motion.div
               key={`${world.id}-${idx}`}
-              initial={{ opacity: 0, y: 22, rotateX: -7 }}
-              animate={{ opacity: 1, y: 0, rotateX: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[min(94vw,430px)]"
-              style={{ pointerEvents: "auto" }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <PageShell world={world.id} color={world.color} footer={pageFooter(world.label, spread.label, idx, spreads.length)}>
-                <div className="space-y-5">
+              <PageShell
+                color={world.color}
+                height="min(72vh, 680px)"
+                footer={
+                  <FooterNav
+                    label={footerLabel(world.label, spread.label, idx, spreads.length)}
+                    multi={multi}
+                    atStart={idx === 0}
+                    atEnd={idx === spreads.length - 1}
+                    onPrev={flipPrev}
+                    onNext={flipNext}
+                  />
+                }
+              >
+                <div className="space-y-6">
                   <div>{spread.left}</div>
-                  <div className="border-t border-line pt-4">{spread.right}</div>
+                  <div className="border-t border-line pt-5">{spread.right}</div>
                 </div>
               </PageShell>
             </motion.div>
           </AnimatePresence>
         </div>
       ) : (
-        /* ---------- open-spread mode (planet visible between pages) ---------- */
-        <div
-          className="absolute inset-0 flex items-center justify-between px-[3.5vw]"
-          style={{ perspective: 1400 }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${world.id}-${idx}-L`}
-              initial={{ opacity: 0, rotateY: 55, x: -30 }}
-              animate={{ opacity: 1, rotateY: 9, x: 0 }}
-              exit={{ opacity: 0, rotateY: 45, x: -20 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[clamp(280px,27vw,390px)]"
-              style={{ pointerEvents: "auto", transformOrigin: "right center" }}
-            >
-              <PageShell world={world.id} color={world.color} footer={pageFooter(world.label, spread.label, idx, spreads.length)}>
-                {spread.left}
-              </PageShell>
-            </motion.div>
-          </AnimatePresence>
+        /* ---------- open-spread mode: big pages, tight spine ---------- */
+        <div className="relative" style={{ pointerEvents: "auto", perspective: 2000 }}>
+          <CloseBtn onClick={() => focus(null)} />
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${world.id}-${idx}-R`}
-              initial={{ opacity: 0, rotateY: -55, x: 30 }}
-              animate={{ opacity: 1, rotateY: -9, x: 0 }}
-              exit={{ opacity: 0, rotateY: -45, x: 20 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-              className="w-[clamp(280px,27vw,390px)]"
-              style={{ pointerEvents: "auto", transformOrigin: "left center" }}
-            >
-              <PageShell
-                world={world.id}
-                color={world.color}
-                footer={`${idx * 2 + 2}`}
-                align="right"
+          <div className="flex items-stretch gap-2.5">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${world.id}-${idx}-L`}
+                initial={{ opacity: 0, rotateY: 26 }}
+                animate={{ opacity: 1, rotateY: 3.5 }}
+                exit={{ opacity: 0, rotateY: 20 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="w-[min(43vw,560px)]"
+                style={{ transformOrigin: "right center" }}
               >
-                {spread.right}
-              </PageShell>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      )}
+                <PageShell
+                  color={world.color}
+                  height="min(76vh, 700px)"
+                  footer={<span>{footerLabel(world.label, spread.label, idx, spreads.length)}</span>}
+                >
+                  {spread.left}
+                </PageShell>
+              </motion.div>
+            </AnimatePresence>
 
-      {/* Flip control */}
-      {spreads.length > 1 && (
-        <div
-          className="absolute inset-x-0 bottom-[4.6rem] flex justify-center"
-          style={{ pointerEvents: "none" }}
-        >
-          <div
-            className="flex items-center gap-1 rounded-full border border-line bg-panel/80 px-1.5 py-1 backdrop-blur-xl"
-            style={{ pointerEvents: "auto" }}
-          >
-            <FlipBtn dir="prev" disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} />
-            <span className="min-w-[110px] px-1 text-center font-mono text-[11px] text-ink-muted">
-              {spread.label ?? `${idx + 1} / ${spreads.length}`}
-              <span className="text-ink-faint"> · {idx + 1}/{spreads.length}</span>
-            </span>
-            <FlipBtn
-              dir="next"
-              disabled={idx === spreads.length - 1}
-              onClick={() => setIdx((i) => i + 1)}
-            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${world.id}-${idx}-R`}
+                initial={{ opacity: 0, rotateY: -26 }}
+                animate={{ opacity: 1, rotateY: -3.5 }}
+                exit={{ opacity: 0, rotateY: -20 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: 0.04 }}
+                className="w-[min(43vw,560px)]"
+                style={{ transformOrigin: "left center" }}
+              >
+                <PageShell
+                  color={world.color}
+                  height="min(76vh, 700px)"
+                  align="right"
+                  footer={
+                    multi ? (
+                      <span className="tabular-nums">
+                        {idx + 1} / {spreads.length}
+                      </span>
+                    ) : (
+                      <span>{world.label}</span>
+                    )
+                  }
+                >
+                  {spread.right}
+                </PageShell>
+              </motion.div>
+            </AnimatePresence>
           </div>
+
+          {/* Flip buttons ON the book edges */}
+          {multi && (
+            <>
+              <EdgeBtn side="left" disabled={idx === 0} onClick={flipPrev} />
+              <EdgeBtn side="right" disabled={idx === spreads.length - 1} onClick={flipNext} />
+            </>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function pageFooter(worldLabel: string, spreadLabel: string | undefined, idx: number, total: number) {
-  return total > 1 ? `${worldLabel} · ${spreadLabel ?? idx + 1}` : worldLabel;
+function footerLabel(worldLabel: string, spreadLabel: string | undefined, idx: number, total: number) {
+  return total > 1 ? `${worldLabel} — ${spreadLabel ?? idx + 1}` : worldLabel;
 }
 
-function FlipBtn({
-  dir,
+/** Close control pinned to the book's top-right corner. */
+function CloseBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Close log and return to system view"
+      className="absolute -right-3 -top-3 z-30 grid h-10 w-10 place-items-center rounded-full border border-line-strong bg-panel text-ink-muted shadow-xl transition-colors hover:border-iris/60 hover:text-ink"
+    >
+      <X size={18} />
+    </button>
+  );
+}
+
+/** Large flip button riding the outer edge of the spread. */
+function EdgeBtn({
+  side,
   disabled,
   onClick,
 }: {
-  dir: "prev" | "next";
+  side: "left" | "right";
   disabled: boolean;
   onClick: () => void;
 }) {
@@ -182,38 +196,97 @@ function FlipBtn({
     <button
       onClick={onClick}
       disabled={disabled}
-      aria-label={dir === "prev" ? "Previous page" : "Next page"}
+      aria-label={side === "left" ? "Previous page" : "Next page"}
       className={cn(
-        "grid h-7 w-7 place-items-center rounded-full transition-colors",
-        disabled ? "text-ink-faint/40" : "text-ink-muted hover:bg-white/10 hover:text-ink",
+        "absolute top-1/2 z-30 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border shadow-xl transition-all",
+        side === "left" ? "-left-5" : "-right-5",
+        disabled
+          ? "cursor-default border-line bg-panel/60 text-ink-faint/40"
+          : "border-line-strong bg-panel text-ink hover:scale-105 hover:border-iris/60",
       )}
     >
-      {dir === "prev" ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+      {side === "left" ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
     </button>
   );
 }
 
-/** Shared page chrome: glass panel, world-colored top rule, footer line. */
+/** Footer row for single-page mode: prev / label / next on the card itself. */
+function FooterNav({
+  label,
+  multi,
+  atStart,
+  atEnd,
+  onPrev,
+  onNext,
+}: {
+  label: string;
+  multi: boolean;
+  atStart: boolean;
+  atEnd: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  if (!multi) return <span>{label}</span>;
+  return (
+    <span className="flex w-full items-center justify-between">
+      <button
+        onClick={onPrev}
+        disabled={atStart}
+        aria-label="Previous page"
+        className={cn(
+          "grid h-8 w-8 place-items-center rounded-full border",
+          atStart ? "border-line text-ink-faint/40" : "border-line-strong text-ink hover:border-iris/60",
+        )}
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <span>{label}</span>
+      <button
+        onClick={onNext}
+        disabled={atEnd}
+        aria-label="Next page"
+        className={cn(
+          "grid h-8 w-8 place-items-center rounded-full border",
+          atEnd ? "border-line text-ink-faint/40" : "border-line-strong text-ink hover:border-iris/60",
+        )}
+      >
+        <ChevronRight size={16} />
+      </button>
+    </span>
+  );
+}
+
+/**
+ * Page chrome: near-opaque dark panel (high text contrast), world-colored top
+ * rule, scrollable content, footer. Height is fixed so both pages match.
+ */
 function PageShell({
   children,
   color,
+  height,
   footer,
   align = "left",
 }: {
   children: ReactNode;
-  world?: string;
   color: string;
-  footer?: string;
+  height: string;
+  footer?: ReactNode;
   align?: "left" | "right";
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-panel/85 shadow-2xl backdrop-blur-xl">
-      <div className="h-[2px] w-full" style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }} />
-      <div className="max-h-[min(64vh,540px)] overflow-y-auto p-5">{children}</div>
+    <div
+      className="flex flex-col overflow-hidden rounded-2xl border border-line-strong bg-[#0d0e18]/[0.97] shadow-2xl backdrop-blur-xl"
+      style={{ height }}
+    >
+      <div
+        className="h-[3px] w-full shrink-0"
+        style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-7">{children}</div>
       <div
         className={cn(
-          "border-t border-line px-5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint",
-          align === "right" && "text-right",
+          "flex shrink-0 items-center border-t border-line px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted",
+          align === "right" ? "justify-end" : "justify-start",
         )}
       >
         {footer}

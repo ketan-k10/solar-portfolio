@@ -27,26 +27,27 @@ export interface BookSpread {
 
 function H({ children, color }: { children: ReactNode; color: string }) {
   return (
-    <h3 className="font-display text-xl font-semibold leading-tight" style={{ color }}>
+    <h3 className="font-display text-2xl font-semibold leading-tight sm:text-[1.65rem]" style={{ color }}>
       {children}
     </h3>
   );
 }
 
 function Sub({ children }: { children: ReactNode }) {
-  return <p className="mt-1 font-mono text-[11px] text-ink-faint">{children}</p>;
+  return <p className="mt-1.5 font-mono text-[13px] text-ink-muted">{children}</p>;
 }
 
+/** Body copy — sized and tinted for clear reading on the dark page. */
 function Body({ children }: { children: ReactNode }) {
-  return <div className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-ink-muted">{children}</div>;
+  return <div className="mt-3.5 space-y-3 text-[15px] leading-relaxed text-[#c9cce0]">{children}</div>;
 }
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="mt-3 space-y-2 text-[12.5px] leading-relaxed text-ink-muted">
+    <ul className="mt-3.5 space-y-2.5 text-[14.5px] leading-relaxed text-[#c9cce0]">
       {items.map((b, i) => (
-        <li key={i} className="flex gap-2">
-          <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-current opacity-60" />
+        <li key={i} className="flex gap-2.5">
+          <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60" />
           <span>{b}</span>
         </li>
       ))}
@@ -183,9 +184,9 @@ const projectSpreads: BookSpread[] = projects.map((p) => ({
             href={l.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-cyan/60"
+            className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.04] px-4 py-2 font-mono text-[13px] text-ink transition-colors hover:border-cyan/60"
           >
-            {l.kind === "github" ? <Github size={12} /> : <ExternalLink size={12} />}
+            {l.kind === "github" ? <Github size={14} /> : <ExternalLink size={14} />}
             {l.label}
           </a>
         ))}
@@ -202,11 +203,11 @@ const competitiveSpreads: BookSpread[] = [
     left: (
       <>
         <H color={c("competitive")}>Competitive record</H>
-        <div className="mt-4 rounded-lg border border-line bg-white/[0.02] px-4 py-4 text-center">
-          <div className="font-mono text-3xl font-bold" style={{ color: c("competitive") }}>
+        <div className="mt-4 rounded-xl border border-line bg-white/[0.03] px-4 py-5 text-center">
+          <div className="font-mono text-4xl font-bold" style={{ color: c("competitive") }}>
             {problemsSolved.count}
           </div>
-          <div className="mt-1 text-[11px] leading-snug text-ink-faint">{problemsSolved.label}</div>
+          <div className="mt-1.5 text-[13px] leading-snug text-ink-muted">{problemsSolved.label}</div>
         </div>
         {achievements.map((a) => (
           <Body key={a.label}>
@@ -228,15 +229,15 @@ const competitiveSpreads: BookSpread[] = [
               href={cp.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-lg border border-line bg-white/[0.02] px-3.5 py-3 transition-colors hover:border-line-strong"
+              className="block rounded-xl border border-line bg-white/[0.03] px-4 py-3.5 transition-colors hover:border-line-strong"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[13px] font-semibold text-ink">{cp.platform}</span>
-                <span className="font-mono text-lg font-bold" style={{ color: cp.color }}>
+                <span className="text-[15px] font-semibold text-ink">{cp.platform}</span>
+                <span className="font-mono text-2xl font-bold" style={{ color: cp.color }}>
                   {cp.rating}
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-ink-faint">
+              <div className="mt-1 text-[13px] leading-snug text-[#b9bcd4]">
                 {cp.title}
                 {cp.distinction ? ` · ${cp.distinction}` : ""}
                 {cp.note ? ` · ${cp.note}` : ""}
@@ -289,7 +290,7 @@ const contactSpreads: BookSpread[] = [
         </Body>
         <a
           href={`mailto:${profile.email}`}
-          className="mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-[13px] font-medium text-void transition-opacity hover:opacity-90"
+          className="mt-4 inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-[15px] font-semibold text-void transition-opacity hover:opacity-90"
           style={{ background: c("contact") }}
         >
           {profile.email}
@@ -305,12 +306,12 @@ const contactSpreads: BookSpread[] = [
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border border-line bg-white/[0.02] px-3 py-2 text-[12px] text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+                  className="flex items-center justify-between rounded-xl border border-line bg-white/[0.03] px-3.5 py-2.5 text-[14px] text-[#c9cce0] transition-colors hover:border-line-strong hover:text-ink"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Icon size={13} /> {s.label}
+                  <span className="inline-flex items-center gap-2.5">
+                    <Icon size={15} /> {s.label}
                   </span>
-                  <span className="font-mono text-[10px] text-ink-faint">{s.handle}</span>
+                  <span className="font-mono text-[12px] text-ink-muted">{s.handle}</span>
                 </a>
               );
             })}
@@ -318,9 +319,9 @@ const contactSpreads: BookSpread[] = [
             href={profile.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-lg border border-line bg-white/[0.02] px-3 py-2 text-[12px] text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+            className="flex items-center gap-2.5 rounded-xl border border-line bg-white/[0.03] px-3.5 py-2.5 text-[14px] text-[#c9cce0] transition-colors hover:border-line-strong hover:text-ink"
           >
-            <FileText size={13} /> Résumé (PDF)
+            <FileText size={15} /> Résumé (PDF)
           </a>
         </div>
       </>
