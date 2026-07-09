@@ -6,6 +6,7 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useSystemStore } from "@/store/useSystemStore";
 import { glowTexture } from "@/components/experience/glow";
+import { SunFlares } from "@/components/experience/staging";
 import type { WorldDef } from "@/types";
 
 /**
@@ -65,6 +66,9 @@ export function Sun({ world }: { world: WorldDef }) {
           toneMapped={false}
         />
       </sprite>
+
+      {/* Orbiting flare motes — one per core strength */}
+      <SunFlares sunSize={world.size} />
 
       {/* Wide outer halo */}
       <sprite scale={[world.size * 11, world.size * 11, 1]}>

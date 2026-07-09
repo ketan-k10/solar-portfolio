@@ -22,6 +22,7 @@ export function Book() {
   const active = useSystemStore((s) => s.activeWorld);
   const focus = useSystemStore((s) => s.focusWorld);
   const dismissIntro = useSystemStore((s) => s.dismissIntro);
+  const setSpreadIdx = useSystemStore((s) => s.setSpreadIdx);
 
   const world = active ? worldById(active) : null;
   const spreads = active ? bookRegistry[active] ?? [] : [];
@@ -30,6 +31,10 @@ export function Book() {
   const [narrow, setNarrow] = useState(false);
 
   useEffect(() => setIdx(0), [active]);
+
+  // Mirror the open spread into the store so the 3D scene can react
+  // (e.g. the matching project moon lights up as you flip).
+  useEffect(() => setSpreadIdx(idx), [idx, setSpreadIdx]);
 
   useEffect(() => {
     if (active) dismissIntro();

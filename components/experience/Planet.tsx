@@ -7,38 +7,84 @@ import * as THREE from "three";
 import { useSystemStore } from "@/store/useSystemStore";
 import { glowTexture } from "@/components/experience/glow";
 import { createPlanetMaterial } from "@/components/experience/planetMaterial";
+import { MetricRings, TrophyStars, AsteroidBelt, BeaconPulse } from "@/components/experience/staging";
 import { worldIndex } from "@/data/worlds";
+import { projects } from "@/data/projects";
 import type { WorldDef } from "@/types";
 
-/** Orbiting moons for a planet (e.g. the three project moons). */
-function Moons({ count, planetSize, color }: { count: number; planetSize: number; color: string }) {
+/** Per-project moon tints (projects world) — cyan / iris / ember. */
+const PROJECT_MOON_COLORS = ["#3ee0e6", "#8b7bff", "#ff7a59"];
+
+/**
+ * Orbiting moons. On the Projects world each moon represents a project and
+ * lights up when its page is open in the log — flip to Smart-Ride and the
+ * second moon glows.
+ */
+function Moons({ world }: { world: WorldDef }) {
+  const count = world.moons ?? 0;
+  const isProjects = world.id === "projects";
+  const active = useSystemStore((s) => s.activeWorld);
+  const spreadIdx = useSystemStore((s) => s.spreadIdx);
+  const highlight = isProjects && active === world.id ? spreadIdx : -1;
+
   const ref = useRef<THREE.Group>(null);
+  const tex = useMemo(() => glowTexture(), []);
+
   useFrame((_, d) => {
     if (ref.current) ref.current.rotation.y += 0.14 * d;
   });
+
   const moons = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
-        r: planetSize * 1.9 + i * 0.55,
+        r: world.size * 1.9 + i * 0.55,
         a: (i / count) * Math.PI * 2,
         y: (i - (count - 1) / 2) * 0.2,
-        s: planetSize * 0.2,
+        s: world.size * 0.2,
+        color: isProjects ? PROJECT_MOON_COLORS[i % PROJECT_MOON_COLORS.length] : world.color,
+        label: isProjects ? projects[i]?.title : undefined,
       })),
-    [count, planetSize],
+    [count, world.size, world.color, isProjects],
   );
+
+  if (count === 0) return null;
+
   return (
     <group ref={ref}>
-      {moons.map((m, i) => (
-        <mesh key={i} position={[Math.cos(m.a) * m.r, m.y, Math.sin(m.a) * m.r]}>
-          <sphereGeometry args={[m.s, 16, 16]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} roughness={0.6} />
-        </mesh>
-      ))}
+      {moons.map((m, i) => {
+        const lit = i === highlight;
+        return (
+          <group key={i} position={[Math.cos(m.a) * m.r, m.y, Math.sin(m.a) * m.r]}>
+            <mesh>
+              <sphereGeometry args={[m.s, 16, 16]} />
+              <meshStandardMaterial
+                color={m.color}
+                emissive={m.color}
+                emissiveIntensity={lit ? 1.25 : 0.25}
+                roughness={0.6}
+              />
+            </mesh>
+            {lit && (
+              <sprite scale={[m.s * 7, m.s * 7, 1]}>
+                <spriteMaterial
+                  map={tex}
+                  color={m.color}
+                  transparent
+                  opacity={0.75}
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
+                  toneMapped={false}
+                />
+              </sprite>
+            )}
+          </group>
+        );
+      })}
     </group>
   );
 }
 
-/** A planet body (a section) with a procedural, Sun-lit surface. */
+/** A planet body (a section) with a procedural, Sun-lit surface + its staging. */
 export function Planet({ world }: { world: WorldDef }) {
   const focus = useSystemStore((s) => s.focusWorld);
   const setHover = useSystemStore((s) => s.setHovered);
@@ -62,7 +108,6 @@ export function Planet({ world }: { world: WorldDef }) {
   useFrame((state, d) => {
     if (body.current) body.current.rotation.y += world.spin * d;
     material.uniforms.uTime.value = state.clock.elapsedTime;
-    // Smoothly ease the hover brightness in/out.
     const target = hovered ? 1 : 0;
     material.uniforms.uBoost.value += (target - material.uniforms.uBoost.value) * Math.min(1, d * 8);
   });
@@ -104,7 +149,13 @@ export function Planet({ world }: { world: WorldDef }) {
         </mesh>
       )}
 
-      {world.moons ? <Moons count={world.moons} planetSize={world.size} color={world.color} /> : null}
+      <Moons world={world} />
+
+      {/* Per-world staging — each world's living identity. */}
+      {world.id === "experience" && <MetricRings size={world.size} color={world.color} />}
+      {world.id === "competitive" && <TrophyStars size={world.size} />}
+      {world.id === "skills" && <AsteroidBelt size={world.size} color={world.color} />}
+      {world.id === "contact" && <BeaconPulse size={world.size} color={world.color} />}
 
       <Html
         center
