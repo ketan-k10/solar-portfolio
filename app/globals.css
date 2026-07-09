@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-void: #05060b;
+  --color-iris: #8b7bff;
+  --color-sun: #ffb347;
+  --nav-h: 4rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-void text-ink font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: rgba(139, 123, 255, 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-iris);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 123, 255, 0.4) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(139, 123, 255, 0.35);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  .text-aurora {
+    background-image: linear-gradient(100deg, #fff 0%, var(--color-iris) 55%, #3ee0e6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* When the WebGL experience mounts, hide the SSR 2D fallback (it stays in the
+   DOM for crawlers / no-JS / no-WebGL). */
+:root.webgl-active .fallback-site {
+  display: none;
+}
+
+/* The 3D experience takes the full viewport; no page scroll while it's active. */
+:root.webgl-active,
+:root.webgl-active body {
+  overflow: hidden;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
