@@ -10,7 +10,7 @@ import type { Metric } from "@/types";
 export function Chip({ label, color }: { label: string; color?: string }) {
   return (
     <span
-      className="inline-flex items-center rounded-full border border-line bg-white/[0.04] px-3 py-1 font-mono text-[12.5px] text-[#c1c4da]"
+      className="inline-flex items-center rounded-full border border-line bg-white/[0.04] px-3.5 py-1.5 font-mono text-[14px] text-[#c6c9de]"
       style={color ? { borderColor: `${color}55` } : undefined}
     >
       {label}
@@ -30,11 +30,11 @@ export function ChipRow({ items, color }: { items: string[]; color?: string }) {
 
 export function MetricCell({ metric, color }: { metric: Metric; color: string }) {
   return (
-    <div className="rounded-xl border border-line bg-white/[0.03] px-3.5 py-3">
-      <div className="font-mono text-2xl font-semibold" style={{ color }}>
+    <div className="rounded-xl border border-line bg-white/[0.03] px-4 py-4">
+      <div className="font-mono text-3xl font-semibold" style={{ color }}>
         {metric.value}
       </div>
-      <div className="mt-0.5 text-[12.5px] leading-snug text-[#b9bcd4]">{metric.label}</div>
+      <div className="mt-1 text-[14px] leading-snug text-[#bfc2d8]">{metric.label}</div>
     </div>
   );
 }

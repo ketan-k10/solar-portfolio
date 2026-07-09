@@ -44,6 +44,15 @@
 }
 
 @layer components {
+  /* Scroll only as a hidden safety net — pages are designed to fit. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .container-page {
     width: 100%;
     max-width: 1040px;

@@ -8,15 +8,15 @@ import { worldById } from "@/data/worlds";
 import { bookRegistry } from "@/components/book/pages";
 import { cn } from "@/lib/utils";
 
+/** Width of each page; the remaining middle strip frames the planet. */
+const PAGE_W = "44vw";
+
 /**
- * The Captain's Log — a full-screen open book. Each page is anchored to its
- * screen edge at full height and rotates in 3D toward the spine, so it reads
- * exactly like an open book seen from inside: tall at the borders, foreshortened
- * toward the middle — with the planet visible in the central gap.
- *
- * Controls: big flip buttons at the bottom of the spine gap, a prominent close
- * button top-right, ←/→ and Esc on the keyboard. Narrow screens collapse to a
- * near-fullscreen single page with nav in its footer.
+ * The Captain's Log — two flat, full-height pages flanking the planet, like an
+ * open logbook laid over space. Content is sized to fit each page (vertically
+ * centered; overflow scrolls invisibly as a safety net only). Flip arrows sit
+ * on the pages' inner borders facing the spine gap; a glowing close button
+ * lives top-right. ←/→ and Esc work everywhere.
  */
 export function Book() {
   const active = useSystemStore((s) => s.activeWorld);
@@ -62,7 +62,7 @@ export function Book() {
 
   return (
     <div className="absolute inset-0 z-20" style={{ pointerEvents: "none" }}>
-      {/* Close — prominent, always top-right */}
+      {/* Close — prominent, top-right */}
       <button
         onClick={() => focus(null)}
         aria-label="Close log and return to system view"
@@ -89,6 +89,8 @@ export function Book() {
                 color={world.color}
                 worldLabel={world.label}
                 spreadLabel={spread.label}
+                pageNo={idx + 1}
+                scroll
                 footer={
                   <FooterNav
                     label={multi ? `${idx + 1} / ${spreads.length}` : world.label}
@@ -109,24 +111,24 @@ export function Book() {
           </AnimatePresence>
         </div>
       ) : (
-        /* ---------- full-bleed open-book mode ---------- */
-        <div className="absolute inset-0" style={{ perspective: 1500, perspectiveOrigin: "50% 50%" }}>
-          {/* LEFT page: anchored to the left border, full height there, receding to the spine */}
+        /* ---------- open-book mode: two flat full-height pages ---------- */
+        <>
           <AnimatePresence mode="wait">
             <motion.div
               key={`${world.id}-${idx}-L`}
-              initial={{ opacity: 0, rotateY: 42 }}
-              animate={{ opacity: 1, rotateY: 22 }}
-              exit={{ opacity: 0, rotateY: 38 }}
-              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute bottom-0 left-0 top-0 w-[44vw]"
-              style={{ transformOrigin: "left center", pointerEvents: "auto" }}
+              initial={{ opacity: 0, x: -36 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute bottom-0 left-0 top-0"
+              style={{ width: PAGE_W, pointerEvents: "auto" }}
             >
               <PageShell
                 side="left"
                 color={world.color}
                 worldLabel={world.label}
                 spreadLabel={spread.label}
+                pageNo={idx * 2 + 1}
                 footer={<span>{world.label}{spread.label ? ` — ${spread.label}` : ""}</span>}
               >
                 {spread.left}
@@ -134,22 +136,22 @@ export function Book() {
             </motion.div>
           </AnimatePresence>
 
-          {/* RIGHT page: mirrored */}
           <AnimatePresence mode="wait">
             <motion.div
               key={`${world.id}-${idx}-R`}
-              initial={{ opacity: 0, rotateY: -42 }}
-              animate={{ opacity: 1, rotateY: -22 }}
-              exit={{ opacity: 0, rotateY: -38 }}
-              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1], delay: 0.04 }}
-              className="absolute bottom-0 right-0 top-0 w-[44vw]"
-              style={{ transformOrigin: "right center", pointerEvents: "auto" }}
+              initial={{ opacity: 0, x: 36 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: 0.04 }}
+              className="absolute bottom-0 right-0 top-0"
+              style={{ width: PAGE_W, pointerEvents: "auto" }}
             >
               <PageShell
                 side="right"
                 color={world.color}
                 worldLabel={world.label}
                 spreadLabel={spread.label}
+                pageNo={idx * 2 + 2}
                 footer={
                   <span className="tabular-nums">
                     {multi ? `${idx + 1} / ${spreads.length}` : world.label}
@@ -161,62 +163,63 @@ export function Book() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Flip controls — big, in the spine gap above the dock */}
+          {/* Flip arrows ON the pages' inner borders, facing the spine gap */}
           {multi && (
-            <div
-              className="absolute inset-x-0 bottom-[4.8rem] z-40 flex items-center justify-center gap-3"
-              style={{ pointerEvents: "none" }}
-            >
-              <BigFlip side="left" disabled={idx === 0} onClick={flipPrev} color={world.color} />
-              <span
-                className="rounded-full border border-line bg-panel/90 px-4 py-1.5 font-mono text-[12px] tabular-nums text-ink backdrop-blur"
-                style={{ pointerEvents: "auto" }}
-              >
-                {spread.label ?? ""} <span className="text-ink-muted">· {idx + 1}/{spreads.length}</span>
-              </span>
-              <BigFlip
-                side="right"
+            <>
+              <EdgeArrow
+                side="prev"
+                disabled={idx === 0}
+                onClick={flipPrev}
+                color={world.color}
+                style={{ left: `calc(${PAGE_W} - 26px)` }}
+              />
+              <EdgeArrow
+                side="next"
                 disabled={idx === spreads.length - 1}
                 onClick={flipNext}
                 color={world.color}
+                style={{ right: `calc(${PAGE_W} - 26px)` }}
               />
-            </div>
+            </>
           )}
-        </div>
+        </>
       )}
     </div>
   );
 }
 
-/** Large, unmistakable flip button. */
-function BigFlip({
+/** Flip arrow riding a page's inner border at mid-height. */
+function EdgeArrow({
   side,
   disabled,
   onClick,
   color,
+  style,
 }: {
-  side: "left" | "right";
+  side: "prev" | "next";
   disabled: boolean;
   onClick: () => void;
   color: string;
+  style?: React.CSSProperties;
 }) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      aria-label={side === "left" ? "Previous page" : "Next page"}
+      aria-label={side === "prev" ? "Previous page" : "Next page"}
       className={cn(
-        "grid h-12 w-12 place-items-center rounded-full border shadow-2xl transition-all",
+        "absolute top-1/2 z-40 grid h-[52px] w-[52px] -translate-y-1/2 place-items-center rounded-full border shadow-2xl transition-all",
         disabled
-          ? "cursor-default border-line bg-panel/60 text-ink-faint/40"
+          ? "cursor-default border-line bg-panel/70 text-ink-faint/40"
           : "border-line-strong bg-panel text-ink hover:scale-110 hover:text-white",
       )}
       style={{
         pointerEvents: "auto",
-        boxShadow: disabled ? undefined : `0 0 26px -8px ${color}aa`,
+        boxShadow: disabled ? undefined : `0 0 28px -6px ${color}bb`,
+        ...style,
       }}
     >
-      {side === "left" ? <ChevronLeft size={24} /> : <ChevronRight size={24} />}
+      {side === "prev" ? <ChevronLeft size={26} /> : <ChevronRight size={26} />}
     </button>
   );
 }
@@ -268,9 +271,12 @@ function FooterNav({
 }
 
 /**
- * Page chrome. Side-aware styling: a curvature gradient darkening toward the
- * spine, a colored glow along the spine edge, an eyebrow header, scrollable
- * content, and a footer rail.
+ * Page chrome — the aesthetic layer:
+ *  - deep panel with a faint graph-paper grid (technical logbook feel)
+ *  - spine-edge glow in the world's color + colored top rule
+ *  - corner brackets on the outer corners
+ *  - a giant watermark page number
+ *  - content vertically centered so pages never feel half-empty
  */
 function PageShell({
   children,
@@ -278,39 +284,84 @@ function PageShell({
   color,
   worldLabel,
   spreadLabel,
+  pageNo,
   footer,
+  scroll = false,
 }: {
   children: ReactNode;
   side: "left" | "right" | "single";
   color: string;
   worldLabel: string;
   spreadLabel?: string;
+  pageNo: number;
   footer?: ReactNode;
+  scroll?: boolean;
 }) {
   const spineIsRight = side === "left";
-  const bg =
-    side === "single"
-      ? "linear-gradient(180deg, #121423 0%, #0b0c15 100%)"
-      : spineIsRight
-        ? "linear-gradient(100deg, #141628 0%, #0d0e18 55%, #08090f 100%)"
-        : "linear-gradient(-100deg, #141628 0%, #0d0e18 55%, #08090f 100%)";
   const spineGlow =
     side === "single"
-      ? undefined
+      ? ""
       : spineIsRight
-        ? `inset -56px 0 64px -48px ${color}30`
-        : `inset 56px 0 64px -48px ${color}30`;
+        ? `, inset -60px 0 70px -52px ${color}38`
+        : `, inset 60px 0 70px -52px ${color}38`;
 
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden border border-line-strong shadow-2xl",
+        "relative flex h-full flex-col overflow-hidden border border-line-strong",
         side === "left" && "rounded-r-3xl border-l-0",
         side === "right" && "rounded-l-3xl border-r-0",
         side === "single" && "rounded-2xl",
       )}
-      style={{ background: bg, boxShadow: `0 24px 80px -24px rgba(0,0,0,0.9)${spineGlow ? `, ${spineGlow}` : ""}` }}
+      style={{
+        background: "linear-gradient(180deg, #12131f 0%, #0b0c15 100%)",
+        boxShadow: `0 24px 80px -24px rgba(0,0,0,0.9)${spineGlow}`,
+      }}
     >
+      {/* Faint graph-paper grid */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, #8b8fb8 1px, transparent 1px), linear-gradient(to bottom, #8b8fb8 1px, transparent 1px)",
+          backgroundSize: "34px 34px",
+        }}
+      />
+
+      {/* Watermark page number */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute bottom-2 select-none font-display text-[120px] font-bold leading-none text-white/[0.04]",
+          spineIsRight || side === "single" ? "right-6" : "left-6",
+        )}
+      >
+        {String(pageNo).padStart(2, "0")}
+      </div>
+
+      {/* Corner brackets on the outer corners */}
+      {side !== "single" && (
+        <>
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute top-4 h-7 w-7 border-t-2",
+              spineIsRight ? "left-4 border-l-2" : "right-4 border-r-2",
+            )}
+            style={{ borderColor: `${color}66` }}
+          />
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute bottom-4 h-7 w-7 border-b-2",
+              spineIsRight ? "left-4 border-l-2" : "right-4 border-r-2",
+            )}
+            style={{ borderColor: `${color}66` }}
+          />
+        </>
+      )}
+
       {/* Colored top rule */}
       <div
         className="h-[3px] w-full shrink-0"
@@ -318,19 +369,26 @@ function PageShell({
       />
 
       {/* Eyebrow header */}
-      <div className="flex shrink-0 items-center gap-2.5 px-7 pb-1 pt-5">
+      <div className="relative flex shrink-0 items-center gap-2.5 px-8 pb-1 pt-5">
         <span className="h-2 w-2 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
-        <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink-muted">
+        <span className="font-mono text-[12px] uppercase tracking-[0.24em] text-ink-muted">
           Captain&apos;s Log — {worldLabel}
           {spreadLabel ? ` / ${spreadLabel}` : ""}
         </span>
       </div>
 
-      {/* Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-6 pt-4 sm:px-8">{children}</div>
+      {/* Content — vertically centered; hidden-scroll safety net only */}
+      <div
+        className={cn(
+          "no-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto px-8 pb-6 pt-4 sm:px-10",
+          scroll && "overflow-y-auto",
+        )}
+      >
+        <div className="my-auto">{children}</div>
+      </div>
 
       {/* Footer rail */}
-      <div className="flex shrink-0 items-center border-t border-line px-7 py-3 font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-muted">
+      <div className="relative flex shrink-0 items-center border-t border-line px-8 py-3 font-mono text-[12.5px] uppercase tracking-[0.18em] text-ink-muted">
         {footer}
       </div>
     </div>
