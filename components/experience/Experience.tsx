@@ -6,6 +6,8 @@ import { prefersReducedMotion, webglAvailable } from "@/lib/utils";
 import { Hud } from "@/components/ui/Hud";
 import { Book } from "@/components/book/Book";
 import { IntroHint } from "@/components/ui/IntroHint";
+import { QueryBar } from "@/components/ui/QueryBar";
+import { WarpFlash } from "@/components/ui/WarpFlash";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 
 const SolarCanvas = dynamic(() => import("@/components/experience/SolarCanvas"), { ssr: false });
@@ -31,7 +33,9 @@ export function Experience() {
   return (
     <div className="fixed inset-0 z-10 overflow-hidden bg-void">
       <SolarCanvas />
+      <WarpFlash />
       <Hud />
+      <QueryBar />
       <Book />
       <IntroHint />
       <LoadingScreen />
