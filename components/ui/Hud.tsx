@@ -17,20 +17,14 @@ export function Hud() {
 
   return (
     <>
-      <div className="pointer-events-none absolute left-5 top-5 z-20">
-        <p className="font-display text-sm font-semibold text-ink">{profile.name}</p>
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">
-          {profile.positioning}
-        </p>
-      </div>
-
-      {active && (
-        <button
-          onClick={() => focus(null)}
-          className="pointer-events-auto absolute right-5 top-5 z-20 rounded-full border border-line-strong bg-panel/70 px-4 py-2 font-mono text-xs text-ink backdrop-blur transition-colors hover:border-iris/60"
-        >
-          ← System view
-        </button>
+      {/* Wordmark hides while a log is open (the left page owns that corner). */}
+      {!active && (
+        <div className="pointer-events-none absolute left-5 top-5 z-20">
+          <p className="font-display text-sm font-semibold text-ink">{profile.name}</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">
+            {profile.positioning}
+          </p>
+        </div>
       )}
 
       <nav className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-4">

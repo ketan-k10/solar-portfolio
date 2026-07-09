@@ -14,7 +14,7 @@ import type { WorldDef } from "@/types";
 function Moons({ count, planetSize, color }: { count: number; planetSize: number; color: string }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, d) => {
-    if (ref.current) ref.current.rotation.y += 0.5 * d;
+    if (ref.current) ref.current.rotation.y += 0.3 * d;
   });
   const moons = useMemo(
     () =>
